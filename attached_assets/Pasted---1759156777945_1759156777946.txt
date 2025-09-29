@@ -1,0 +1,308 @@
+! میخاهم یک پروژه حسابداری بسیار حرفه‌ای و جامع ایجاد کنم. با یک ساختار کامل و توسعه‌یافته برای پروژه حسابداری که در زیر اورده ام:
+🏗️ ساختار کلی پروژه AccountingPro
+text
+AccountingPro/
+├── client/                 # Frontend (React + TypeScript)
+├── server/                 # Backend (Express + TypeScript)
+├── shared/                 # کدهای مشترک
+├── attached_assets/        # فایل‌های ضمیمه
+├── uploads/                # آپلود فایل‌ها
+├── docs/                   # مستندات
+└── config files           # فایل‌های تنظیمات
+🎨 Frontend (client/)
+text
+client/
+├── src/
+│   ├── components/
+│   │   ├── charts/                 # کامپوننت‌های نمودار و دشبورد
+│   │   │   ├── financial-chart.tsx
+│   │   │   ├── revenue-expense-chart.tsx
+│   │   │   ├── cash-flow-chart.tsx
+│   │   │   └── inventory-chart.tsx
+│   │   ├── layout/                 # کامپوننت‌های چیدمان
+│   │   │   ├── header.tsx
+│   │   │   ├── main-layout.tsx
+│   │   │   ├── sidebar.tsx
+│   │   │   └── breadcrumb.tsx
+│   │   ├── modals/                 # پنجره‌های modal
+│   │   │   ├── account-modal.tsx
+│   │   │   ├── transaction-modal.tsx
+│   │   │   ├── invoice-modal.tsx
+│   │   │   ├── inventory-modal.tsx
+│   │   │   ├── payroll-modal.tsx
+│   │   │   ├── treasury-modal.tsx
+│   │   │   └── settings-modal.tsx
+│   │   ├── forms/                  # فرم‌های تخصصی
+│   │   │   ├── account-form.tsx
+│   │   │   ├── transaction-form.tsx
+│   │   │   ├── invoice-form.tsx
+│   │   │   └── payroll-form.tsx
+│   │   └── ui/                     # کامپوننت‌های UI (shadcn/ui)
+│   │       ├── button.tsx
+│   │       ├── card.tsx
+│   │       ├── table.tsx
+│   │       ├── input.tsx
+│   │       ├── select.tsx
+│   │       ├── date-picker.tsx
+│   │       └── [30+ کامپوننت دیگر]
+│   ├── hooks/                      # Custom React hooks
+│   │   ├── use-auth.tsx
+│   │   ├── use-mobile.tsx
+│   │   ├── use-toast.ts
+│   │   ├── use-financial.tsx
+│   │   ├── use-inventory.tsx
+│   │   └── use-report.tsx
+│   ├── lib/                        # کتابخانه‌ها و utilities
+│   │   ├── persian.ts
+│   │   ├── financial.ts
+│   │   ├── accounting.ts
+│   │   ├── protected-route.tsx
+│   │   ├── queryClient.ts
+│   │   └── utils.ts
+│   ├── pages/                      # صفحات اصلی اپلیکیشن
+│   │   ├── auth/
+│   │   │   └── auth-page.tsx
+│   │   ├── dashboard/              # داشبورد اصلی
+│   │   │   ├── index.tsx
+│   │   │   └── widgets/
+│   │   ├── accounting/             # حسابداری
+│   │   │   ├── accounts.tsx        # حساب‌ها
+│   │   │   ├── transactions.tsx    # اسناد حسابداری
+│   │   │   ├── ledger.tsx          # دفتر کل
+│   │   │   ├── journal.tsx         # دفتر روزنامه
+│   │   │   └── financial-reports.tsx # گزارش‌های مالی
+│   │   ├── treasury/               # خزانه‌داری
+│   │   │   ├── cash-flow.tsx
+│   │   │   ├── bank-accounts.tsx
+│   │   │   └── treasury-reports.tsx
+│   │   ├── inventory/              # انبار
+│   │   │   ├── products.tsx
+│   │   │   ├── warehouses.tsx
+│   │   │   ├── inventory-movements.tsx
+│   │   │   └── inventory-reports.tsx
+│   │   ├── sales/                  # فروش
+│   │   │   ├── customers.tsx
+│   │   │   ├── invoices.tsx
+│   │   │   ├── sales-orders.tsx
+│   │   │   └── sales-reports.tsx
+│   │   ├── purchase/               # خرید
+│   │   │   ├── suppliers.tsx
+│   │   │   ├── purchase-orders.tsx
+│   │   │   ├── bills.tsx
+│   │   │   └── purchase-reports.tsx
+│   │   ├── payroll/                # حقوق و دستمزد
+│   │   │   ├── employees.tsx
+│   │   │   ├── payroll-items.tsx
+│   │   │   ├── payroll-calculations.tsx
+│   │   │   └── payroll-slips.tsx
+│   │   └── settings/               # تنظیمات
+│   │       ├── company.tsx
+│   │       ├── fiscal-year.tsx
+│   │       ├── users.tsx
+│   │       └── system-settings.tsx
+│   ├── types/                      # انواع TypeScript
+│   │   ├── accounting.ts
+│   │   ├── inventory.ts
+│   │   ├── payroll.ts
+│   │   └── common.ts
+│   ├── utils/                      # ابزارهای تخصصی
+│   │   ├── calculations.ts
+│   │   ├── formatters.ts
+│   │   ├── validators.ts
+│   │   └── constants.ts
+│   ├── App.tsx
+│   ├── index.css
+│   └── main.tsx
+└── index.html
+🛠️ Backend (server/)
+text
+server/
+├── models/                 # مدل‌های داده
+│   ├── accounting/
+│   │   ├── account.ts
+│   │   ├── transaction.ts
+│   │   ├── ledger.ts
+│   │   └── journal.ts
+│   ├── treasury/
+│   │   ├── cash-flow.ts
+│   │   └── bank-account.ts
+│   ├── inventory/
+│   │   ├── product.ts
+│   │   ├── warehouse.ts
+│   │   └── inventory-movement.ts
+│   ├── sales/
+│   │   ├── customer.ts
+│   │   ├── invoice.ts
+│   │   └── sales-order.ts
+│   ├── purchase/
+│   │   ├── supplier.ts
+│   │   ├── purchase-order.ts
+│   │   └── bill.ts
+│   ├── payroll/
+│   │   ├── employee.ts
+│   │   ├── payroll-item.ts
+│   │   └── payroll-slip.ts
+│   └── common/
+│       ├── user.ts
+│       ├── company.ts
+│       └── fiscal-year.ts
+├── routes/                 # API endpoints
+│   ├── accounting/
+│   │   ├── accounts.ts
+│   │   ├── transactions.ts
+│   │   ├── ledger.ts
+│   │   └── reports.ts
+│   ├── treasury/
+│   │   ├── cash-flow.ts
+│   │   └── bank-accounts.ts
+│   ├── inventory/
+│   │   ├── products.ts
+│   │   ├── warehouses.ts
+│   │   └── movements.ts
+│   ├── sales/
+│   │   ├── customers.ts
+│   │   ├── invoices.ts
+│   │   └── orders.ts
+│   ├── purchase/
+│   │   ├── suppliers.ts
+│   │   ├── orders.ts
+│   │   └── bills.ts
+│   ├── payroll/
+│   │   ├── employees.ts
+│   │   ├── payroll.ts
+│   │   └── calculations.ts
+│   └── settings/
+│       ├── company.ts
+│       ├── users.ts
+│       └── system.ts
+├── services/               # منطق کسب‌وکار
+│   ├── accounting/
+│   │   ├── account-service.ts
+│   │   ├── transaction-service.ts
+│   │   ├── ledger-service.ts
+│   │   └── report-service.ts
+│   ├── inventory/
+│   │   ├── inventory-service.ts
+│   │   └── valuation-service.ts
+│   ├── payroll/
+│   │   ├── payroll-calculation.ts
+│   │   └── tax-service.ts
+│   ├── financial/
+│   │   ├── balance-sheet.ts
+│   │   ├── income-statement.ts
+│   │   └── cash-flow-statement.ts
+│   └── pdf/
+│       ├── invoice-pdf.ts
+│       ├── report-pdf.ts
+│       └── payroll-slip-pdf.ts
+├── middleware/
+│   ├── auth.ts
+│   ├── validation.ts
+│   ├── logging.ts
+│   └── error-handler.ts
+├── utils/
+│   ├── database.ts
+│   ├── helpers.ts
+│   ├── calculations.ts
+│   └── constants.ts
+├── auth.ts
+├── db.ts
+├── index.ts
+├── routes.ts
+├── storage.ts
+└── vite.ts
+🔗 Shared (shared/)
+text
+shared/
+├── schemas/               # Zod validation schemas
+│   ├── accounting.ts
+│   ├── inventory.ts
+│   ├── payroll.ts
+│   ├── sales.ts
+│   └── common.ts
+├── types/                 # انواع مشترک TypeScript
+│   ├── accounting.ts
+│   ├── inventory.ts
+│   ├── payroll.ts
+│   ├── sales.ts
+│   └── common.ts
+└── constants/            # ثابت‌های مشترک
+    ├── accounting-codes.ts
+    ├── financial-periods.ts
+    └── system-constants.ts
+🗄️ Schema پایگاه داده
+sql
+-- کاربران سیستم
+users (id, username, email, password, role, permissions, created_at)
+
+-- شرکت و سال مالی
+companies (id, name, economic_code, national_id, address, phone, logo)
+fiscal_years (id, company_id, year, start_date, end_date, is_active)
+
+-- حسابداری
+accounts (id, code, name, parent_id, account_type, level, is_active)
+account_types (id, name, normal_balance) -- بدهکار/بستانکار
+transactions (id, voucher_number, date, description, fiscal_year_id)
+transaction_items (id, transaction_id, account_id, debit, credit, description)
+
+-- خزانه‌داری
+bank_accounts (id, name, account_number, bank_name, balance, currency)
+cash_flows (id, date, type, amount, description, bank_account_id)
+
+-- انبار
+products (id, code, name, category, unit, purchase_price, sale_price, min_stock)
+warehouses (id, name, address, manager_id)
+inventory_movements (id, product_id, warehouse_id, type, quantity, unit_price, date, reference)
+
+-- خرید و فروش
+customers (id, name, economic_code, national_id, phone, address)
+suppliers (id, name, economic_code, national_id, phone, address)
+invoices (id, number, date, customer_id, total_amount, status, due_date)
+invoice_items (id, invoice_id, product_id, quantity, unit_price, amount)
+purchase_orders (id, number, date, supplier_id, total_amount, status)
+
+-- حقوق و دستمزد
+employees (id, code, first_name, last_name, national_id, bank_account, base_salary)
+payroll_items (id, name, type, calculation_type, is_active) -- نوع: اضافه کاری، بیمه، مالیات
+payroll_slips (id, employee_id, period, base_salary, additions, deductions, net_salary)
+🎯 ویژگی‌های کلیدی
+📊 داشبورد جامع
+•	خلاصه مالی روزانه/ماهانه
+•	نمودارهای درآمد و هزینه
+•	موجودی نقدی
+•	وضعیت حساب‌ها
+•	اعلان‌های مهم
+💰 حسابداری پیشرفته
+•	سیستم کدینگ حساب‌ها
+•	ثبت اسناد حسابداری
+•	دفتر کل و دفتر روزنامه
+•	تراز آزمایشی
+•	صورت‌های مالی (ترازنامه، سود و زیان)
+🏦 خزانه‌داری
+•	مدیریت حساب‌های بانکی
+•	گردش وجوه نقد
+•	پیش‌بینی جریان نقدی
+•	تطبیق بانکی
+📦 انبارداری
+•	کالاها و مواد
+•	انبارهای چندگانه
+•	گردش موجودی
+•	روش‌های ارزش‌گذاری (FIFO, LIFO, متوسط)
+🛒 خرید و فروش
+•	مدیریت مشتریان و تامین‌کنندگان
+•	فاکتورهای فروش و خرید
+•	سفارشات خرید و فروش
+•	گزارش‌های فروش
+👥 حقوق و دستمزد
+•	اطلاعات پرسنل
+•	آیتم‌های حقوقی
+•	محاسبات حقوق
+•	فیش حقوقی
+•	گزارش‌های بیمه و مالیات
+⚙️ تنظیمات
+•	اطلاعات شرکت
+•	سال مالی
+•	کاربران و سطوح دسترسی
+•	تنظیمات سیستم
+
+نکته: فقط میخام فایلها و پوشه ها ساخته بشه و هیچ کدی نوشته نشه
