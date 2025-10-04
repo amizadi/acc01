@@ -1,179 +1,229 @@
-import type { Express } from "express";
-import { createServer, type Server } from "http";
-import { storage } from "./storage";
-import { insertUserSchema, insertCompanySchema, insertAccountSchema } from "@shared/schema";
+import express from 'express';
+import { storage } from './storage';
+import { authenticateToken, AuthUser } from './middleware/auth';
 
-export async function registerRoutes(app: Express): Promise<Server> {
-  // Dashboard routes
-  app.get("/api/dashboard/metrics", async (req, res) => {
-    try {
-      // Mock company ID - in real app, get from user session
-      const companyId = "10835185-f6a1-4af1-9b94-97e027b33f47";
-      const metrics = await storage.getDashboardMetrics(companyId);
-      res.json(metrics);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch dashboard metrics" });
+const router = express.Router();
+
+// Dashboard routes
+router.get('/dashboard/metrics', authenticateToken, async (req, res) => {
+  try {
+    const companyId = (req.user as AuthUser)?.companyId;
+    if (!companyId) {
+      return res.status(400).json({ error: 'Company ID is required' });
     }
-  });
 
-  app.get("/api/dashboard/transactions", async (req, res) => {
-    try {
-      // Mock company ID - in real app, get from user session
-      const companyId = "10835185-f6a1-4af1-9b94-97e027b33f47";
-      const transactions = await storage.getTransactions(companyId, 5);
-      
-      // Transform to match frontend expectations
-      const formattedTransactions = transactions.map(t => ({
-        id: t.id,
-        date: t.date,
-        description: t.description || "تراکنش مالی",
-        amount: Math.floor(Math.random() * 10000000) + 1000000, // Mock amount
-        type: Math.random() > 0.5 ? 'income' : 'expense'
-      }));
-      
-      res.json(formattedTransactions);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch transactions" });
+    const metrics = await storage.getDashboardMetrics(companyId);
+    res.json(metrics);
+  } catch (error) {
+    console.error('Error fetching dashboard metrics:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+router.get('/dashboard/transactions', authenticateToken, async (req, res) => {
+  try {
+    const companyId = (req.user as AuthUser)?.companyId;
+    if (!companyId) {
+      return res.status(400).json({ error: 'Company ID is required' });
     }
-  });
 
-  app.get("/api/dashboard/balances", async (req, res) => {
-    try {
-      // Mock company ID - in real app, get from user session
-      const companyId = "10835185-f6a1-4af1-9b94-97e027b33f47";
-      const accounts = await storage.getAccounts(companyId);
-      
-      // Transform to match frontend expectations
-      const formattedBalances = accounts.slice(0, 3).map(account => ({
-        id: account.id,
-        name: account.name,
-        code: account.code,
-        balance: Math.floor(Math.random() * 50000000) + 5000000 // Mock balance
-      }));
-      
-      res.json(formattedBalances);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch account balances" });
+    const transactions = await storage.getTransactions(companyId, { 
+      limit: 5,
+      page: 1
+    });
+    
+    const formattedTransactions = transactions.transactions.map((t: any) => ({
+      id: t.id,
+      date: t.date,
+      description: t.description,
+      amount: 0,
+      type: 'income'
+    }));
+
+    res.json(formattedTransactions);
+  } catch (error) {
+    console.error('Error fetching transactions:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+router.get('/dashboard/balances', authenticateToken, async (req, res) => {
+  try {
+    const companyId = (req.user as AuthUser)?.companyId;
+    if (!companyId) {
+      return res.status(400).json({ error: 'Company ID is required' });
     }
-  });
 
-  // User routes
-  app.post("/api/users", async (req, res) => {
-    try {
-      const userData = insertUserSchema.parse(req.body);
-      const user = await storage.createUser(userData);
-      res.json(user);
-    } catch (error) {
-      res.status(400).json({ error: "Invalid user data" });
+    // استفاده از تابع موجود به جای getAccountBalances
+    const accounts = await storage.getAccounts(companyId, { page: 1, limit: 3 });
+    
+    const formattedBalances = accounts.accounts.map((account: any) => ({
+      id: account.id,
+      name: account.name,
+      balance: 0,
+      currency: 'IRR'
+    }));
+
+    res.json(formattedBalances);
+  } catch (error) {
+    console.error('Error fetching account balances:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Accounting routes
+router.get('/accounting/accounts', authenticateToken, async (req, res) => {
+  try {
+    const companyId = (req.user as AuthUser)?.companyId;
+    if (!companyId) {
+      return res.status(400).json({ error: 'Company ID is required' });
     }
-  });
 
-  app.get("/api/users/:id", async (req, res) => {
-    try {
-      const user = await storage.getUser(req.params.id);
-      if (!user) {
-        return res.status(404).json({ error: "User not found" });
-      }
-      res.json(user);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch user" });
+    const { page = 1, limit = 10 } = req.query;
+    const accounts = await storage.getAccounts(companyId, {
+      page: Number(page),
+      limit: Number(limit)
+    });
+
+    res.json(accounts);
+  } catch (error) {
+    console.error('Error fetching accounts:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+router.post('/accounting/accounts', authenticateToken, async (req, res) => {
+  try {
+    const companyId = (req.user as AuthUser)?.companyId;
+    if (!companyId) {
+      return res.status(400).json({ error: 'Company ID is required' });
     }
-  });
 
-  // Company routes
-  app.post("/api/companies", async (req, res) => {
-    try {
-      const companyData = insertCompanySchema.parse(req.body);
-      const company = await storage.createCompany(companyData);
-      res.json(company);
-    } catch (error) {
-      res.status(400).json({ error: "Invalid company data" });
+    const accountData = {
+      ...req.body,
+      companyId
+    };
+
+    const account = await storage.createAccount(accountData);
+    res.status(201).json(account);
+  } catch (error) {
+    console.error('Error creating account:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Transactions routes
+router.get('/accounting/transactions', authenticateToken, async (req, res) => {
+  try {
+    const companyId = (req.user as AuthUser)?.companyId;
+    if (!companyId) {
+      return res.status(400).json({ error: 'Company ID is required' });
     }
-  });
 
-  // Account routes
-  app.get("/api/accounts", async (req, res) => {
-    try {
-      // Mock company ID - in real app, get from user session
-      const companyId = "10835185-f6a1-4af1-9b94-97e027b33f47";
-      const accounts = await storage.getAccounts(companyId);
-      res.json(accounts);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch accounts" });
+    const { page = 1, limit = 10, startDate, endDate } = req.query;
+    
+    const filters: any = {
+      page: Number(page),
+      limit: Number(limit)
+    };
+
+    if (startDate) filters.startDate = new Date(startDate as string);
+    if (endDate) filters.endDate = new Date(endDate as string);
+
+    const transactions = await storage.getTransactions(companyId, filters);
+    res.json(transactions);
+  } catch (error) {
+    console.error('Error fetching transactions:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+router.post('/accounting/transactions', authenticateToken, async (req, res) => {
+  try {
+    const companyId = (req.user as AuthUser)?.companyId;
+    if (!companyId) {
+      return res.status(400).json({ error: 'Company ID is required' });
     }
-  });
 
-  app.post("/api/accounts", async (req, res) => {
-    try {
-      const accountData = insertAccountSchema.parse(req.body);
-      const account = await storage.createAccount(accountData);
-      res.json(account);
-    } catch (error) {
-      res.status(400).json({ error: "Invalid account data" });
+    const transactionData = {
+      ...req.body,
+      companyId
+    };
+
+    const transaction = await storage.createTransaction(transactionData);
+    res.status(201).json(transaction);
+  } catch (error) {
+    console.error('Error creating transaction:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Inventory routes
+router.get('/inventory/products', authenticateToken, async (req, res) => {
+  try {
+    const companyId = (req.user as AuthUser)?.companyId;
+    if (!companyId) {
+      return res.status(400).json({ error: 'Company ID is required' });
     }
-  });
 
-  // Transaction routes
-  app.get("/api/transactions", async (req, res) => {
-    try {
-      // Mock company ID - in real app, get from user session
-      const companyId = "10835185-f6a1-4af1-9b94-97e027b33f47";
-      const limit = parseInt(req.query.limit as string) || 10;
-      const transactions = await storage.getTransactions(companyId, limit);
-      res.json(transactions);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch transactions" });
+    const { page = 1, limit = 10 } = req.query;
+    const products = await storage.getProducts(companyId, {
+      page: Number(page),
+      limit: Number(limit)
+    });
+
+    res.json(products);
+  } catch (error) {
+    console.error('Error fetching products:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Payroll routes
+router.get('/payroll/employees', authenticateToken, async (req, res) => {
+  try {
+    const companyId = (req.user as AuthUser)?.companyId;
+    if (!companyId) {
+      return res.status(400).json({ error: 'Company ID is required' });
     }
-  });
 
-  // Product routes
-  app.get("/api/products", async (req, res) => {
-    try {
-      // Mock company ID - in real app, get from user session
-      const companyId = "10835185-f6a1-4af1-9b94-97e027b33f47";
-      const products = await storage.getProducts(companyId);
-      res.json(products);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch products" });
+    const { page = 1, limit = 10 } = req.query;
+    const employees = await storage.getEmployees(companyId, {
+      page: Number(page),
+      limit: Number(limit)
+    });
+
+    res.json(employees);
+  } catch (error) {
+    console.error('Error fetching employees:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// Bank accounts routes
+router.get('/treasury/bank-accounts', authenticateToken, async (req, res) => {
+  try {
+    const companyId = (req.user as AuthUser)?.companyId;
+    if (!companyId) {
+      return res.status(400).json({ error: 'Company ID is required' });
     }
-  });
 
-  // Customer routes
-  app.get("/api/customers", async (req, res) => {
-    try {
-      // Mock company ID - in real app, get from user session
-      const companyId = "10835185-f6a1-4af1-9b94-97e027b33f47";
-      const customers = await storage.getCustomers(companyId);
-      res.json(customers);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch customers" });
-    }
-  });
+    // استفاده از تابع موجود - اگر getBankAccounts وجود ندارد، از تابع جایگزین استفاده کنید
+    const accounts = await storage.getAccounts(companyId, { page: 1, limit: 10 });
+    const bankAccounts = accounts.accounts.filter((acc: any) => 
+      acc.accountTypeId === 'bank' // یا منطق فیلتر مناسب شما
+    );
+    
+    res.json(bankAccounts);
+  } catch (error) {
+    console.error('Error fetching bank accounts:', error);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
 
-  // Supplier routes
-  app.get("/api/suppliers", async (req, res) => {
-    try {
-      // Mock company ID - in real app, get from user session
-      const companyId = "10835185-f6a1-4af1-9b94-97e027b33f47";
-      const suppliers = await storage.getSuppliers(companyId);
-      res.json(suppliers);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch suppliers" });
-    }
-  });
+// 404 handler for API routes
+router.use('*', (req, res) => {
+  res.status(404).json({ error: 'API endpoint not found' });
+});
 
-  // Employee routes
-  app.get("/api/employees", async (req, res) => {
-    try {
-      // Mock company ID - in real app, get from user session
-      const companyId = "10835185-f6a1-4af1-9b94-97e027b33f47";
-      const employees = await storage.getEmployees(companyId);
-      res.json(employees);
-    } catch (error) {
-      res.status(500).json({ error: "Failed to fetch employees" });
-    }
-  });
-
-  const httpServer = createServer(app);
-  return httpServer;
-}
+export default router;

@@ -66,3 +66,41 @@ export interface TaxBracket {
   rate: number;
   fixedAmount: number;
 }
+
+export interface FiscalYear {
+  id: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  monthCount: number;
+  isActive: boolean;
+  companyId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FiscalCalendar {
+  id: string;
+  fiscalYearId: string;
+  monthNumber: number;
+  monthName: string;
+  totalDays: number;
+  workDays: number;
+  holidays: Holiday[];
+  dailyWorkHours: number;
+  dailyWorkMinutes: number;
+  totalWorkMinutes: number;
+  createdAt: string;
+}
+
+export interface Holiday {
+  date: string;
+  description: string;
+  isHoliday: boolean;
+}
+
+export interface PersianMonth {
+  number: number;
+  name: string;
+  days: number;
+}
