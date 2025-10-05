@@ -1,4 +1,5 @@
-import express from 'express';
+import express, { type Express } from 'express';
+import { createServer as createHTTPServer } from 'http';
 import { storage } from './storage';
 import { authenticateToken, AuthUser } from './middleware/auth';
 
@@ -225,5 +226,12 @@ router.get('/treasury/bank-accounts', authenticateToken, async (req, res) => {
 router.use('*', (req, res) => {
   res.status(404).json({ error: 'API endpoint not found' });
 });
+
+export async function registerRoutes(app: Express) {
+  app.use('/api', router);
+  
+  const httpServer = createHTTPServer(app);
+  return httpServer;
+}
 
 export default router;

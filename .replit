@@ -13,10 +13,15 @@ run = ["npm", "run", "start"]
 [[ports]]
 localPort = 5000
 externalPort = 80
+exposeLocalhost = true
 
 [[ports]]
 localPort = 42633
 externalPort = 3001
+
+[[ports]]
+localPort = 43289
+externalPort = 3000
 
 [env]
 PORT = "5000"

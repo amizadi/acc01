@@ -1,7 +1,21 @@
 // src/services/fiscal-year-service.ts
-import { query } from '@/lib/database';
 import { FiscalYear, FiscalCalendar, Holiday, PersianMonth } from '@/types/payroll';
-import { apiCall } from '@/lib/database';
+
+async function apiCall<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
+  const response = await fetch(`/api${endpoint}`, {
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers,
+    },
+    ...options,
+  });
+
+  if (!response.ok) {
+    throw new Error(`خطا: ${response.status}`);
+  }
+
+  return await response.json();
+}
 
 
 const PERSIAN_MONTHS: PersianMonth[] = [
@@ -35,13 +49,10 @@ export class FiscalYearService {
 
   // به‌روزرسانی سال مالی
   static async updateFiscalYear(id: string, updates: Partial<FiscalYear>) {
-    const result = await query(
-      `UPDATE fiscal_years 
-       SET name = $1, start_date = $2, end_date = $3, month_count = $4, is_active = $5, updated_at = NOW()
-       WHERE id = $6 RETURNING *`,
-      [updates.name, updates.startDate, updates.endDate, updates.monthCount, updates.isActive, id]
-    );
-    return result.rows[0];
+    return apiCall<FiscalYear>(`/payroll/fiscal-years/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates)
+    });
   }
 
   // حذف سال مالی
@@ -53,36 +64,15 @@ export class FiscalYearService {
   
   // ایجاد تقویم سال مالی
   static async createFiscalCalendar(fiscalYearId: string, calendars: Omit<FiscalCalendar, 'id' | 'createdAt'>[]) {
-    for (const calendar of calendars) {
-      await query(
-        `INSERT INTO fiscal_calendars 
-         (fiscal_year_id, month_number, month_name, total_days, work_days, holidays, daily_work_hours, daily_work_minutes, total_work_minutes)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-        [
-          fiscalYearId,
-          calendar.monthNumber,
-          calendar.monthName,
-          calendar.totalDays,
-          calendar.workDays,
-          JSON.stringify(calendar.holidays),
-          calendar.dailyWorkHours,
-          calendar.dailyWorkMinutes,
-          calendar.totalWorkMinutes
-        ]
-      );
-    }
+    return apiCall<void>(`/payroll/fiscal-years/${fiscalYearId}/calendar`, {
+      method: 'POST',
+      body: JSON.stringify({ calendars })
+    });
   }
 
   // دریافت تقویم سال مالی
   static async getFiscalCalendar(fiscalYearId: string) {
-    const result = await query(
-      'SELECT * FROM fiscal_calendars WHERE fiscal_year_id = $1 ORDER BY month_number',
-      [fiscalYearId]
-    );
-    return result.rows.map(row => ({
-      ...row,
-      holidays: JSON.parse(row.holidays)
-    }));
+    return apiCall<FiscalCalendar[]>(`/payroll/fiscal-years/${fiscalYearId}/calendar`);
   }
 
   // دریافت ماه‌های شمسی
