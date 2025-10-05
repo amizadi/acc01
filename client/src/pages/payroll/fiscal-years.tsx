@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { Modal } from "@/components/ui/modal";
+import { FiscalYearModal } from "./fiscal-year-modal";
 import { FiscalYearService } from "@/services/fiscal-year-service";
 import { FiscalYear } from "@/types/payroll";
 import { useState, useEffect } from "react";

@@ -19,10 +19,6 @@ exposeLocalhost = true
 localPort = 42633
 externalPort = 3001
 
-[[ports]]
-localPort = 43289
-externalPort = 3000
-
 [env]
 PORT = "5000"
 

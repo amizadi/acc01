@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { Modal } from "@/components/ui/modal";
+import { EmployeeModal } from "./employee-modal";
 import { EmployeeService } from "@/services/employee-service";
 import { Employee } from "@/types/employee";
 import { useState, useEffect } from "react";

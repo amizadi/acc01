@@ -22,6 +22,7 @@ import InvoicesPage from "@/pages/sales/invoices";
 import SuppliersPage from "@/pages/purchase/suppliers";
 import PurchaseOrdersPage from "@/pages/purchase/purchase-orders";
 import EmployeesPage from "@/pages/payroll/employees";
+import FiscalYearsPage from "@/pages/payroll/fiscal-years";
 import PayrollCalculationsPage from "@/pages/payroll/payroll-calculations";
 import CompanyPage from "@/pages/settings/company";
 import SystemSettingsPage from "@/pages/settings/system-settings";
@@ -59,6 +60,7 @@ function Router() {
       
       {/* Payroll Routes */}
       <Route path="/payroll/employees" component={EmployeesPage} />
+      <Route path="/payroll/fiscal-years" component={FiscalYearsPage} />
       <Route path="/payroll/calculations" component={PayrollCalculationsPage} />
       
       {/* Settings Routes */}
