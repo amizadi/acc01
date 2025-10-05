@@ -150,14 +150,37 @@ export default function EmployeesPage() {
         />
 
         {/* مودال مشاهده جزئیات */}
-        <EmployeeDetailModal
+        <Modal
           isOpen={isDetailModalOpen}
           onClose={() => {
             setIsDetailModalOpen(false);
             setSelectedEmployee(null);
           }}
-          employee={selectedEmployee}
-        />
+          title="جزئیات پرسنل"
+        >
+          {selectedEmployee && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm text-muted-foreground">نام و نام خانوادگی</p>
+                  <p className="font-medium">{selectedEmployee.firstName} {selectedEmployee.lastName}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">کد ملی</p>
+                  <p className="font-medium">{selectedEmployee.nationalId}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">تلفن همراه</p>
+                  <p className="font-medium">{selectedEmployee.mobile}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">شماره بیمه</p>
+                  <p className="font-medium">{selectedEmployee.insuranceNumber}</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </Modal>
       </div>
     </MainLayout>
   );

@@ -68,7 +68,8 @@ const menuItems = [
     section: "payroll",
     items: [
       { title: "اطلاعات پرسنل", icon: Users, href: "/payroll/employees" },
-      { title: "محاسبات حقوق", icon: Calculator, href: "/payroll/payroll-calculations" },
+      { title: "سال‌های مالی", icon: Calculator, href: "/payroll/fiscal-years" },
+      { title: "محاسبات حقوق", icon: Calculator, href: "/payroll/calculations" },
     ]
   },
   {
